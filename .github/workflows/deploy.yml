@@ -31,13 +31,15 @@ jobs:
 
       - run: npm install
 
+      # Identifiant client Twitch : public par nature (il finit dans le site),
+      # donc écrit en clair ici plutôt que dans un secret GitHub.
       # Génère un App Access Token Twitch neuf à chaque build. Le Client Secret
       # reste dans les secrets GitHub et n'entre jamais dans le bundle : seul
       # le token (lecture de données publiques) y finit. Sans le secret
       # TWITCH_CLIENT_SECRET, on retombe sur le token stocké à la main.
       - name: Generate Twitch token
         env:
-          CLIENT_ID: ${{ secrets.VITE_TWITCH_CLIENT_ID }}
+          CLIENT_ID: pqan8ugcbb8ijha1278b644uk33psy
           CLIENT_SECRET: ${{ secrets.TWITCH_CLIENT_SECRET }}
           FALLBACK_TOKEN: ${{ secrets.VITE_TWITCH_ACCESS_TOKEN }}
         run: |
@@ -60,7 +62,7 @@ jobs:
       - name: Build
         run: npm run build
         env:
-          VITE_TWITCH_CLIENT_ID: ${{ secrets.VITE_TWITCH_CLIENT_ID }}
+          VITE_TWITCH_CLIENT_ID: pqan8ugcbb8ijha1278b644uk33psy
           VITE_WEB3FORMS_ACCESS_KEY: ${{ secrets.VITE_WEB3FORMS_ACCESS_KEY }}
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
