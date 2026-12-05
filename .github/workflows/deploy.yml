@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Rebuild chaque lundi à 6h UTC : le token Twitch embarqué dans le site
+  # expire au bout d'environ 60 jours, il est donc régénéré au moins une
+  # fois par semaine même sans push.
+  schedule:
+    - cron: '0 6 * * 1'
 
 permissions:
   contents: read
@@ -26,11 +31,36 @@ jobs:
 
       - run: npm install
 
+      # Génère un App Access Token Twitch neuf à chaque build. Le Client Secret
+      # reste dans les secrets GitHub et n'entre jamais dans le bundle : seul
+      # le token (lecture de données publiques) y finit. Sans le secret
+      # TWITCH_CLIENT_SECRET, on retombe sur le token stocké à la main.
+      - name: Generate Twitch token
+        env:
+          CLIENT_ID: ${{ secrets.VITE_TWITCH_CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.TWITCH_CLIENT_SECRET }}
+          FALLBACK_TOKEN: ${{ secrets.VITE_TWITCH_ACCESS_TOKEN }}
+        run: |
+          if [ -z "$CLIENT_SECRET" ]; then
+            echo "::warning::TWITCH_CLIENT_SECRET absent, utilisation du token stocké (expire au bout de ~60 jours)"
+            echo "VITE_TWITCH_ACCESS_TOKEN=$FALLBACK_TOKEN" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          TOKEN=$(curl -sf -X POST 'https://id.twitch.tv/oauth2/token' \
+            --data-urlencode "client_id=$CLIENT_ID" \
+            --data-urlencode "client_secret=$CLIENT_SECRET" \
+            -d 'grant_type=client_credentials' | jq -r '.access_token // empty')
+          if [ -z "$TOKEN" ]; then
+            echo "::error::Impossible de générer le token Twitch (Client ID ou Client Secret invalide ?)"
+            exit 1
+          fi
+          echo "::add-mask::$TOKEN"
+          echo "VITE_TWITCH_ACCESS_TOKEN=$TOKEN" >> "$GITHUB_ENV"
+
       - name: Build
         run: npm run build
         env:
           VITE_TWITCH_CLIENT_ID: ${{ secrets.VITE_TWITCH_CLIENT_ID }}
-          VITE_TWITCH_ACCESS_TOKEN: ${{ secrets.VITE_TWITCH_ACCESS_TOKEN }}
           VITE_WEB3FORMS_ACCESS_KEY: ${{ secrets.VITE_WEB3FORMS_ACCESS_KEY }}
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}

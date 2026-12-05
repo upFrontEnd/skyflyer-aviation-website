@@ -78,10 +78,10 @@ onUnmounted(() => {
     <div class="container">
       <div class="live__panel">
         <div class="live__head" :class="{ 'live__head--offline': !stream }">
-          <div v-if="stream?.boxArtUrl" class="live__badge-anim" ref="lottieContainer" aria-hidden="true"></div>
+          <div v-if="stream" class="live__badge-anim" ref="lottieContainer" aria-hidden="true"></div>
           <div v-else class="live__badge-off"></div>
 
-          <h2 v-if="stream?.boxArtUrl" class="live__title" id="live-title">{{ t.liveTitle }}</h2>
+          <h2 v-if="stream" class="live__title" id="live-title">{{ t.liveTitle }}</h2>
           <h2 v-else class="live__title" id="live-title">{{ t.offlineTitle }}</h2>
 
           <a
