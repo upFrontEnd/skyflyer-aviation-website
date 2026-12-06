@@ -45,7 +45,7 @@
     display: grid;
     position: relative;
     @media (min-width: $bp-desktop) {
-      align-items: center;
+      align-items: start;
       grid-template-columns: 1fr 1fr;
     }
   }
