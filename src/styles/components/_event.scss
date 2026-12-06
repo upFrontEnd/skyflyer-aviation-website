@@ -44,9 +44,28 @@
   &__body {
     display: grid;
     position: relative;
+    row-gap: 1rem;
+
+    // Desktop : texte à gauche, visuel à droite, détails sous le visuel.
     @media (min-width: $bp-desktop) {
       align-items: start;
+      grid-template-areas:
+        "main visual"
+        "main details";
       grid-template-columns: 1fr 1fr;
+      grid-template-rows: auto 1fr;
+    }
+  }
+
+  &__main {
+    @media (min-width: $bp-desktop) {
+      grid-area: main;
+    }
+  }
+
+  &__visual {
+    @media (min-width: $bp-desktop) {
+      grid-area: visual;
     }
   }
 
@@ -70,11 +89,21 @@
     display: flex;
     flex-direction: column;
     gap: .8rem;
+
+    @media (min-width: $bp-desktop) {
+      flex-direction: row;
+      grid-area: details;
+    }
   }
 
   &__detail {
     border-left: 0.1875rem solid $color-orange;
     padding-left: 1rem;
+
+    @media (min-width: $bp-desktop) {
+      flex: 1 1 0;
+      min-width: 0;
+    }
 
     dt {
       font-size: 0.7rem;

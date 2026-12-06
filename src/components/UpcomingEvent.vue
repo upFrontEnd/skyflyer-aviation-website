@@ -26,25 +26,6 @@ const { event } = useEventData()
                 <p class="event__description">
                   {{ locale === 'fr' ? event.description_fr : event.description_en }}
                 </p>
-
-                <dl class="event__details">
-                  <div class="event__detail">
-                    <dt>{{ locale === 'fr' ? 'Vol programmé' : 'Scheduled flight' }}</dt>
-                    <dd>{{ event.scheduled_flight }}</dd>
-                  </div>
-                  <div class="event__detail">
-                    <dt>{{ locale === 'fr' ? 'Avion' : 'Aircraft' }}</dt>
-                    <dd>{{ event.aircraft }}</dd>
-                  </div>
-                  <div class="event__detail">
-                    <dt>{{ locale === 'fr' ? 'Simulateur' : 'Simulator' }}</dt>
-                    <dd>{{ event.simulator }}</dd>
-                  </div>
-                  <div class="event__detail">
-                    <dt>{{ locale === 'fr' ? 'Date' : 'Date' }}</dt>
-                    <dd>{{ locale === 'fr' ? event.date_fr : event.date_en }}</dd>
-                  </div>
-                </dl>
               </div>
               <!--
                 width/height retombent sur 1100x619 (le ratio de la photo
@@ -54,12 +35,32 @@ const { event } = useEventData()
                 dans le reset global).
               -->
               <img
+                class="event__visual"
                 :src="getPublicImageUrl(event.image_path)"
                 :width="event.image_width || 1100"
                 :height="event.image_height || 619"
                 alt=""
                 fetchpriority="high"
               />
+
+              <dl class="event__details">
+                <div class="event__detail">
+                  <dt>{{ locale === 'fr' ? 'Vol programmé' : 'Scheduled flight' }}</dt>
+                  <dd>{{ event.scheduled_flight }}</dd>
+                </div>
+                <div class="event__detail">
+                  <dt>{{ locale === 'fr' ? 'Avion' : 'Aircraft' }}</dt>
+                  <dd>{{ event.aircraft }}</dd>
+                </div>
+                <div class="event__detail">
+                  <dt>{{ locale === 'fr' ? 'Simulateur' : 'Simulator' }}</dt>
+                  <dd>{{ event.simulator }}</dd>
+                </div>
+                <div class="event__detail">
+                  <dt>{{ locale === 'fr' ? 'Date' : 'Date' }}</dt>
+                  <dd>{{ locale === 'fr' ? event.date_fr : event.date_en }}</dd>
+                </div>
+              </dl>
             </div>
         </div>
       </a>
