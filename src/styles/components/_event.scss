@@ -46,14 +46,15 @@
     position: relative;
     row-gap: 1rem;
 
-    // Desktop : texte à gauche, visuel à droite, détails sous le visuel.
+    // Desktop : texte à gauche, visuel à droite, puis les détails sur une
+    // seule ligne qui occupe toute la largeur du panneau.
     @media (min-width: $bp-desktop) {
       align-items: start;
       grid-template-areas:
         "main visual"
-        "main details";
+        "details details";
       grid-template-columns: 1fr 1fr;
-      grid-template-rows: auto 1fr;
+      row-gap: 1.5rem;
     }
   }
 
