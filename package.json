@@ -5,11 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "prebuild": "node scripts/fetch-contributions.js && node scripts/fetch-behance.js",
+    "prebuild": "bun scripts/fetch-contributions.js && bun scripts/fetch-behance.js",
     "build": "vite build",
     "preview": "vite preview",
-    "fetch:contributions": "node scripts/fetch-contributions.js",
-    "fetch:behance": "node scripts/fetch-behance.js"
+    "fetch:contributions": "bun scripts/fetch-contributions.js",
+    "fetch:behance": "bun scripts/fetch-behance.js"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^5.2.1",
