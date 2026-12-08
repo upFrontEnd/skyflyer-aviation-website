@@ -5,7 +5,7 @@ import { usePartnersData } from '../../composables/usePartnersData.js'
 import { useSetupData } from '../../composables/useSetupData.js'
 import { useSiteSettings } from '../../composables/useSiteSettings.js'
 import { getPublicImageUrl } from '../../lib/supabase.js'
-import { parseDiscordDraft } from '../useDiscordAnnounce.js'
+import { parseAnnounceDraft } from '../useAnnounce.js'
 import { useAdminNav } from '../useAdminNav.js'
 import AdminIcon from './AdminIcon.vue'
 
@@ -20,7 +20,7 @@ const today = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric'
   .replace(/^./, c => c.toUpperCase())
 
 const eventImage = computed(() => getPublicImageUrl(event.value?.image_path))
-const discordDraft = computed(() => parseDiscordDraft(settings.value.discord_draft))
+const announceDraft = computed(() => parseAnnounceDraft(settings.value))
 
 // Phrase de résumé sous la date, comme un point de situation rapide.
 const summary = computed(() => {
@@ -60,11 +60,11 @@ const stats = computed(() => [
 
 const shortcuts = computed(() => [
   {
-    key: 'discord',
+    key: 'announce',
     icon: 'megaphone',
     tone: 'blurple',
-    title: 'Annonce Discord',
-    text: discordDraft.value?.intro ? 'Un brouillon est prêt à être relu et publié.' : 'Préparer une annonce de live pour le serveur.'
+    title: 'Annonce Stream',
+    text: announceDraft.value?.intro ? 'Un brouillon est prêt à être relu et publié.' : 'Préparer une annonce de live pour le serveur Discord.'
   },
   { key: 'event', icon: 'calendar', tone: 'orange', title: 'Modifier l\'événement', text: 'Titre, descriptions, date et image.' },
   { key: 'legal', icon: 'file', tone: 'blue', title: 'Mentions légales', text: 'Mettre à jour le contenu HTML.' }

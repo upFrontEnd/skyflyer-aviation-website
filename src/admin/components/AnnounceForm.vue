@@ -4,17 +4,18 @@ import { useSiteSettings } from '../../composables/useSiteSettings.js'
 import AdminIcon from './AdminIcon.vue'
 import FormStatus from './FormStatus.vue'
 import {
-  DISCORD_DETAILS,
+  ANNOUNCE_DETAILS,
+  ANNOUNCE_DRAFT_KEY,
   DISCORD_MAX_LENGTH,
   buildDiscordMessage,
-  emptyDiscordDraft,
-  parseDiscordDraft,
-  sendDiscordMessage
-} from '../useDiscordAnnounce.js'
+  emptyAnnounceDraft,
+  parseAnnounceDraft,
+  sendToDiscord
+} from '../useAnnounce.js'
 
 const { settings, loading, updateSetting } = useSiteSettings()
 
-const draft = ref(emptyDiscordDraft())
+const draft = ref(emptyAnnounceDraft())
 let initialized = false
 
 // Même principe que SiteSettingsForm : on n'initialise le formulaire qu'une
@@ -22,7 +23,7 @@ let initialized = false
 watch([settings, loading], ([val, isLoading]) => {
   if (initialized || isLoading) return
   initialized = true
-  const saved = parseDiscordDraft(val.discord_draft)
+  const saved = parseAnnounceDraft(val)
   if (saved) {
     draft.value = saved
   } else if (val.twitch_channel) {
@@ -76,7 +77,7 @@ const feedback = computed(() => ({
 }[status.value] ?? { message: '' }))
 
 async function saveDraft() {
-  await updateSetting('discord_draft', JSON.stringify(draft.value))
+  await updateSetting(ANNOUNCE_DRAFT_KEY, JSON.stringify(draft.value))
 }
 
 async function onSave() {
@@ -96,7 +97,7 @@ async function onSend() {
 
   status.value = 'sending'
   try {
-    await sendDiscordMessage(message.value, draft.value, photo.value)
+    await sendToDiscord(draft.value, photo.value)
     status.value = 'sent'
     // Le brouillon envoyé sert de base au prochain message : on le garde.
     saveDraft().catch(() => {})
@@ -108,8 +109,8 @@ async function onSend() {
 
 function onReset() {
   if (!window.confirm('Vider le formulaire ?')) return
-  const link = draft.value.link
-  draft.value = { ...emptyDiscordDraft(), link }
+  const { link, mentionEveryone, linkPreview } = draft.value
+  draft.value = { ...emptyAnnounceDraft(), link, mentionEveryone, linkPreview }
   removePhoto()
   status.value = 'idle'
 }
@@ -128,13 +129,13 @@ function onReset() {
         </div>
         <div class="fields">
           <div class="field">
-            <label class="field__label" for="discord-greeting">Salutation</label>
-            <input id="discord-greeting" v-model="draft.greeting" class="input" type="text" />
+            <label class="field__label" for="announce-greeting">Salutation</label>
+            <input id="announce-greeting" v-model="draft.greeting" class="input" type="text" />
           </div>
           <div class="field">
-            <label class="field__label" for="discord-intro">Texte</label>
+            <label class="field__label" for="announce-intro">Texte</label>
             <textarea
-              id="discord-intro"
+              id="announce-intro"
               v-model="draft.intro"
               class="input"
               rows="6"
@@ -154,10 +155,10 @@ function onReset() {
         </div>
         <div class="fields">
           <div class="field-row">
-            <div v-for="detail in DISCORD_DETAILS" :key="detail.key" class="field" :class="{ 'field--wide': detail.key === 'route' }">
-              <label class="field__label" :for="`discord-${detail.key}`">{{ detail.emoji }} {{ detail.label }}</label>
+            <div v-for="detail in ANNOUNCE_DETAILS" :key="detail.key" class="field" :class="{ 'field--wide': detail.key === 'route' }">
+              <label class="field__label" :for="`announce-${detail.key}`">{{ detail.emoji }} {{ detail.label }}</label>
               <input
-                :id="`discord-${detail.key}`"
+                :id="`announce-${detail.key}`"
                 v-model="draft[detail.key]"
                 class="input"
                 type="text"
@@ -166,8 +167,8 @@ function onReset() {
             </div>
           </div>
           <div class="field">
-            <label class="field__label" for="discord-link">👉 Lien</label>
-            <input id="discord-link" v-model="draft.link" class="input" type="url" placeholder="https://twitch.tv/skyflyeraviation" />
+            <label class="field__label" for="announce-link">👉 Lien</label>
+            <input id="announce-link" v-model="draft.link" class="input" type="url" placeholder="https://twitch.tv/skyflyeraviation" />
           </div>
         </div>
       </section>
@@ -182,8 +183,8 @@ function onReset() {
             <AdminIcon name="trash" :size="16" /> Retirer
           </button>
         </div>
-        <label class="uploader__drop uploader__drop--wide" for="discord-photo">
-          <input id="discord-photo" ref="photoInput" class="visually-hidden" type="file" accept="image/*" @change="onPhotoChange" />
+        <label class="uploader__drop uploader__drop--wide" for="announce-photo">
+          <input id="announce-photo" ref="photoInput" class="visually-hidden" type="file" accept="image/*" @change="onPhotoChange" />
           <img v-if="photoUrl" :src="photoUrl" class="uploader__preview" alt="Photo jointe" />
           <span v-else class="uploader__empty">
             <AdminIcon name="image" :size="26" />
@@ -216,8 +217,8 @@ function onReset() {
           </div>
         </div>
 
-        <label class="switch" for="discord-everyone">
-          <input id="discord-everyone" v-model="draft.mentionEveryone" type="checkbox" />
+        <label class="switch" for="announce-everyone">
+          <input id="announce-everyone" v-model="draft.mentionEveryone" type="checkbox" />
           <span class="switch__track" aria-hidden="true"></span>
           <span class="switch__label">
             Mentionner @everyone
@@ -225,8 +226,8 @@ function onReset() {
           </span>
         </label>
 
-        <label class="switch" for="discord-link-preview">
-          <input id="discord-link-preview" v-model="draft.linkPreview" type="checkbox" />
+        <label class="switch" for="announce-link-preview">
+          <input id="announce-link-preview" v-model="draft.linkPreview" type="checkbox" />
           <span class="switch__track" aria-hidden="true"></span>
           <span class="switch__label">
             Aperçu des liens

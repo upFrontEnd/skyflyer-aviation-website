@@ -5,10 +5,10 @@ import SiteSettingsForm from './components/SiteSettingsForm.vue'
 import SetupManager from './components/SetupManager.vue'
 import PartnersManager from './components/PartnersManager.vue'
 import LegalNoticeForm from './components/LegalNoticeForm.vue'
-import DiscordAnnounceForm from './components/DiscordAnnounceForm.vue'
+import AnnounceForm from './components/AnnounceForm.vue'
 
 // Une entrée = une page de l'admin. La clé sert aussi d'ancre dans l'URL
-// (admin.html#discord) pour qu'un rechargement garde la page ouverte.
+// (admin.html#announce) pour qu'un rechargement garde la page ouverte.
 // `tone` donne la couleur de l'icône dans la barre latérale.
 export const ADMIN_PAGES = [
   {
@@ -64,13 +64,13 @@ export const ADMIN_PAGES = [
     component: markRaw(LegalNoticeForm)
   },
   {
-    key: 'discord',
+    key: 'announce',
     group: 'Communication',
-    label: 'Annonce Discord',
+    label: 'Annonce Stream',
     icon: 'megaphone',
     tone: 'blurple',
     description: 'Prépare et publie une annonce sur le salon Discord, avec photo si besoin.',
-    component: markRaw(DiscordAnnounceForm)
+    component: markRaw(AnnounceForm)
   }
 ]
 
