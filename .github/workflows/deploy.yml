@@ -25,11 +25,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
+      - uses: oven-sh/setup-bun@v2
 
-      - run: npm install
+      - run: bun install
 
       # Identifiant client Twitch : public par nature (il finit dans le site),
       # donc écrit en clair ici plutôt que dans un secret GitHub.
@@ -60,7 +58,7 @@ jobs:
           echo "VITE_TWITCH_ACCESS_TOKEN=$TOKEN" >> "$GITHUB_ENV"
 
       - name: Build
-        run: npm run build
+        run: bun run build
         env:
           VITE_TWITCH_CLIENT_ID: pqan8ugcbb8ijha1278b644uk33psy
           VITE_WEB3FORMS_ACCESS_KEY: ${{ secrets.VITE_WEB3FORMS_ACCESS_KEY }}
