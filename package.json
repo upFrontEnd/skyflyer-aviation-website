@@ -9,12 +9,10 @@
     "build": "vite build",
     "preview": "vite preview",
     "fetch:contributions": "node scripts/fetch-contributions.js",
-    "fetch:behance": "node scripts/fetch-behance.js",
-    "screenshot": "node scripts/take-screenshot.mjs"
+    "fetch:behance": "node scripts/fetch-behance.js"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^5.2.1",
-    "playwright": "^1.63.0",
     "sass": "^1.79.4",
     "vite": "^5.4.8"
   },

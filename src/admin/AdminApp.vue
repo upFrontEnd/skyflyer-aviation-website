@@ -135,6 +135,21 @@ watch(page, (p) => {
             <p v-if="page.description" class="page__lead">{{ page.description }}</p>
           </header>
           <component :is="page.component" />
+
+          <section class="page__tools">
+            <div class="tools-grid">
+              <a
+                v-for="tool in EXTERNAL_TOOLS"
+                :key="tool.key"
+                :href="tool.href"
+                class="tool-link"
+                :class="`tone-${tool.tone}`"
+              >
+                <AdminIcon :name="tool.icon" class="tool-link__icon" />
+                <span class="tool-link__label">{{ tool.label }}</span>
+              </a>
+            </div>
+          </section>
         </main>
       </div>
     </div>
