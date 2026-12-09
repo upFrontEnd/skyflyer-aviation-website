@@ -74,6 +74,47 @@ function onPickZulu(date) {
   form.value.date_en = formatZuluEn(date)
 }
 
+// Google Agenda : on ouvre le formulaire de création prérempli de Google
+// (action=TEMPLATE), aucune clé API ni connexion OAuth nécessaire. L'heure de
+// début vient du dernier choix au calendrier Zulu, sinon du texte date_en
+// (format généré par formatZuluEn) relu à la main.
+const MONTHS_EN = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december']
+
+function parseZuluEn(text) {
+  const match = /(\w+)\s+(\d{1,2}),\s*(\d{4})\s+at\s+(\d{1,2}):(\d{2})\s*Z/i.exec(text ?? '')
+  if (!match) return null
+  const month = MONTHS_EN.indexOf(match[1].toLowerCase())
+  if (month === -1) return null
+  return new Date(Date.UTC(+match[3], month, +match[2], +match[4], +match[5]))
+}
+
+const calendarDuration = ref(2)
+const calendarStart = computed(() => pickedZulu.value ?? parseZuluEn(form.value.date_en))
+
+// 20261121T200000Z
+const toGoogleDate = (date) => date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')
+
+const googleCalendarUrl = computed(() => {
+  const start = calendarStart.value
+  if (!start) return null
+  const end = new Date(start.getTime() + calendarDuration.value * 3600 * 1000)
+  const { title, description_fr, scheduled_flight, aircraft, simulator, url } = form.value
+  const flightInfo = [
+    scheduled_flight && `Vol : ${scheduled_flight}`,
+    aircraft && `Avion : ${aircraft}`,
+    simulator && `Simulateur : ${simulator}`
+  ].filter(Boolean).join('\n')
+  const details = [description_fr, flightInfo, url].filter(Boolean).join('\n\n')
+  const params = new URLSearchParams({
+    action: 'TEMPLATE',
+    text: title || 'Événement SkyFlyer',
+    dates: `${toGoogleDate(start)}/${toGoogleDate(end)}`,
+    details
+  })
+  if (url) params.set('location', url)
+  return `https://calendar.google.com/calendar/render?${params}`
+})
+
 const status = ref('idle')
 const feedback = computed(() => ({
   saved: { tone: 'success', message: 'Événement enregistré.' },
@@ -203,6 +244,36 @@ async function onSubmit() {
           </div>
         </div>
         <ImageUploader folder="event" wide :current-url="getPublicImageUrl(form.image_path)" @uploaded="onImageUploaded" />
+      </section>
+
+      <section class="card">
+        <div class="card__header">
+          <div>
+            <h2 class="card__title">Google Agenda</h2>
+            <p class="card__subtitle">Ouvre Google Agenda avec l'événement prérempli</p>
+          </div>
+        </div>
+        <div class="fields">
+          <div class="field">
+            <label class="field__label" for="event-calendar-duration">Durée</label>
+            <select id="event-calendar-duration" v-model.number="calendarDuration" class="input">
+              <option v-for="h in [1, 2, 3, 4, 5, 6]" :key="h" :value="h">{{ h }} h</option>
+            </select>
+          </div>
+        </div>
+        <div class="card__actions">
+          <a
+            v-if="googleCalendarUrl"
+            class="btn btn--ghost btn--block"
+            :href="googleCalendarUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <AdminIcon name="calendar" :size="18" />
+            Ajouter à Google Agenda
+          </a>
+          <FormStatus v-else tone="error" message="Date Zulu illisible : choisissez-la au calendrier." />
+        </div>
       </section>
     </aside>
   </form>
