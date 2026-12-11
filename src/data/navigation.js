@@ -7,4 +7,5 @@ export const navigation = [
   { label: { fr: 'Shop', en: 'Shop' }, href: '#shop' },
   { label: { fr: 'Vidéo', en: 'Video' }, href: '#video' },
   { label: { fr: 'Contact', en: 'Contact' }, modal: true },
+  { label: { fr: 'Admin', en: 'Admin' }, href: '/admin.html' },
 ]

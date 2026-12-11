@@ -1,8 +1,10 @@
 import { ref, onMounted, onUnmounted } from 'vue'
 import { navigation } from '../data/navigation.js'
 
-// Liste des hrefs extraite une seule fois au niveau du module
-const hrefs = navigation.filter(item => item.href).map(item => item.href)
+// Liste des hrefs extraite une seule fois au niveau du module. Seules les
+// ancres (#...) correspondent à une section de la page : un lien comme
+// /admin.html ferait planter document.querySelector.
+const hrefs = navigation.filter(item => item.href?.startsWith('#')).map(item => item.href)
 
 export function useScrollSpy() {
   const activeHref = ref(null)
