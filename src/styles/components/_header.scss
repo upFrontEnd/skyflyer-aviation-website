@@ -129,6 +129,11 @@
     align-items: center;
     display: flex;
     gap: 1rem;
+
+    // Petits écrans desktop : la barre est pleine, on resserre pour éviter tout débordement.
+    @media (min-width: $bp-desktop) and (max-width: 1199px) {
+      gap: 0.5rem;
+    }
   }
 
   &__social-link {
@@ -156,7 +161,7 @@
 
   &__nav-social {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     justify-items: center;
     padding: 1rem $gutter 0.5rem;
 
@@ -272,6 +277,10 @@
       &--active {
         color: $color-orange;
       }
+    }
+
+    @media (min-width: $bp-desktop) and (max-width: 1199px) {
+      padding: 0.1rem 0.5rem;
     }
   }
 
