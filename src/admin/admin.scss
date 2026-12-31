@@ -1167,8 +1167,33 @@ select.input {
   width: 100%;
 }
 
-/* Fond blanc comme le bandeau de l'overlay, pour juger le rendu réel. */
-.airline .uploader__preview { background: #fff; }
+/* Même fond que le bandeau de l'overlay, pour juger le rendu réel. */
+.airline .uploader__preview { background: var(--logo-bg, #fff); }
+
+.color-field {
+  display: grid;
+  gap: .5rem;
+  grid-template-columns: 3rem minmax(0, 1fr);
+}
+
+.color-field__swatch {
+  background: var(--field);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
+  cursor: pointer;
+  height: 100%;
+  padding: .3rem;
+  width: 100%;
+
+  &::-webkit-color-swatch-wrapper { padding: 0; }
+  &::-webkit-color-swatch { border: 0; border-radius: var(--r-sm); }
+  &::-moz-color-swatch { border: 0; border-radius: var(--r-sm); }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
 
 .airline__fields {
   align-items: end;

@@ -79,7 +79,7 @@ export const ADMIN_PAGES = [
     label: 'Compagnies',
     icon: 'tag',
     tone: 'teal',
-    description: 'Les logos, codes OACI et noms des compagnies affichés par l\'overlay de navigation.',
+    description: 'Les logos, couleurs de fond, codes OACI et noms des compagnies affichés par l\'overlay de navigation.',
     component: markRaw(AirlinesManager)
   }
 ]
