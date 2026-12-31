@@ -3,10 +3,12 @@ import { computed, ref } from 'vue'
 import { usePartnersData } from '../../composables/usePartnersData.js'
 import { getPublicImageUrl } from '../../lib/supabase.js'
 import ImageUploader from './ImageUploader.vue'
+import { useConfirm } from '../useConfirm.js'
 import AdminIcon from './AdminIcon.vue'
 import FormStatus from './FormStatus.vue'
 
 const { partners, loading, addPartner, updatePartner, deletePartner } = usePartnersData()
+const { confirm } = useConfirm()
 
 const blank = () => ({ name: '', href: '', logo_path: null, logo_width: null, logo_height: null })
 const newPartner = ref(blank())
@@ -49,7 +51,11 @@ async function onEditLogo(partner, { path, width, height }) {
 }
 
 async function onDelete(partner) {
-  if (!confirm(`Supprimer ${partner.name} ?`)) return
+  const accepted = await confirm({
+    title: `Supprimer ${partner.name} ?`,
+    message: 'Le partenaire et son logo seront retirés du site. Cette action est définitive.'
+  })
+  if (!accepted) return
   await deletePartner(partner.id)
 }
 </script>

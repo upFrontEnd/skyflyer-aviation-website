@@ -1,18 +1,20 @@
 <script setup>
 import { ref, watch } from 'vue'
-import { uploadImage } from '../useImageUpload.js'
+import { uploadImage, uploadSvg } from '../useImageUpload.js'
 import { getPublicImageUrl } from '../../lib/supabase.js'
 import AdminIcon from './AdminIcon.vue'
 
 const props = defineProps({
-  // Sous-dossier dans le bucket Storage ('event' ou 'partners') : sert
+  // Sous-dossier dans le bucket Storage ('event', 'partners', 'airlines') : sert
   // uniquement à organiser les fichiers, pas de vraie signification côté
   // base de données.
   folder: { type: String, required: true },
   currentUrl: { type: String, default: null },
   // Aperçu en pleine largeur (image d'événement) plutôt qu'en vignette
   // carrée (logo de partenaire).
-  wide: { type: Boolean, default: false }
+  wide: { type: Boolean, default: false },
+  // Conserve les SVG en vectoriel au lieu de les refuser (logos de compagnie).
+  allowSvg: { type: Boolean, default: false }
 })
 
 // ({ path, width, height }) une fois l'upload terminé : au parent de
@@ -36,8 +38,9 @@ async function onFileChange(event) {
     // crypto.randomUUID() : un nom de fichier différent à chaque upload,
     // jamais réutilisé (voir useImageUpload.js : éviter qu'un navigateur
     // affiche une ancienne version mise en cache).
-    const destPath = `${props.folder}/${crypto.randomUUID()}.webp`
-    const result = await uploadImage(file, destPath)
+    const isSvg = props.allowSvg && file.type === 'image/svg+xml'
+    const destPath = `${props.folder}/${crypto.randomUUID()}.${isSvg ? 'svg' : 'webp'}`
+    const result = await (isSvg ? uploadSvg : uploadImage)(file, destPath)
     previewUrl.value = getPublicImageUrl(result.path)
     emit('uploaded', result)
   } catch (err) {

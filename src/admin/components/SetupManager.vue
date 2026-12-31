@@ -1,11 +1,13 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { useSetupData } from '../../composables/useSetupData.js'
+import { useConfirm } from '../useConfirm.js'
 import AdminIcon from './AdminIcon.vue'
 import LangFlag from './LangFlag.vue'
 import FormStatus from './FormStatus.vue'
 
 const { items, loading, addItem, updateItem, deleteItem } = useSetupData()
+const { confirm } = useConfirm()
 
 const blank = () => ({
   side: 'left',
@@ -49,7 +51,11 @@ async function onAdd() {
 }
 
 async function onDelete(item) {
-  if (!confirm(`Supprimer « ${item.name} » ?`)) return
+  const accepted = await confirm({
+    title: `Supprimer « ${item.name} » ?`,
+    message: 'L\'élément sera retiré de la section Setup du site. Cette action est définitive.'
+  })
+  if (!accepted) return
   await deleteItem(item.id)
 }
 </script>

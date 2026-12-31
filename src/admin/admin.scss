@@ -462,6 +462,13 @@ body {
   &--primary { background: var(--accent); &:hover { background: var(--accent); } }
   &--blurple { background: var(--blurple); &:hover { background: var(--blurple); } }
 
+  &--danger {
+    background: var(--danger-bg);
+    border-color: transparent;
+    color: var(--danger);
+    &:hover { background: rgba(239, 68, 68, .26); }
+  }
+
   &--ghost {
     background: transparent;
     border-color: transparent;
@@ -497,6 +504,67 @@ body {
     outline-offset: 1px;
   }
 }
+
+/* Popin de confirmation */
+.confirm {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-lg);
+  box-shadow: 0 1.5rem 4rem rgba(0, 0, 0, .6);
+  color: var(--text);
+  margin: auto;
+  max-width: 26rem;
+  padding: 0;
+  width: calc(100% - 2rem);
+
+  &::backdrop {
+    backdrop-filter: blur(4px);
+    background: rgba(0, 0, 0, .65);
+  }
+
+  &[open] { animation: confirm-in .18s ease-out; }
+
+  @media (prefers-reduced-motion: reduce) {
+    &[open] { animation: none; }
+  }
+}
+
+@keyframes confirm-in {
+  from { opacity: 0; transform: translateY(.5rem) scale(.98); }
+}
+
+.confirm__body {
+  padding: 1.75rem;
+  text-align: center;
+}
+
+.confirm__icon {
+  align-items: center;
+  border-radius: 999px;
+  display: inline-flex;
+  height: 3rem;
+  justify-content: center;
+  width: 3rem;
+
+  &--danger { background: var(--danger-bg); color: var(--danger); }
+  &--blurple { background: rgba(88, 101, 242, .18); color: #7983f5; }
+}
+
+.confirm__title {
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin-top: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.confirm__message {
+  color: var(--muted);
+  font-size: .92rem;
+  line-height: 1.5;
+  margin-top: .5rem;
+}
+
+.confirm__actions { margin-top: 1.5rem; }
 
 /* Onglets soulignés */
 .tabs {
@@ -1083,6 +1151,34 @@ select.input {
   right: .75rem;
   top: .75rem;
 }
+
+/* ==========================================================================
+   Compagnies (overlay de navigation)
+   ========================================================================== */
+.airline-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr));
+}
+
+/* Zone de logo large et basse, proche du bandeau de l'overlay (194 x 42). */
+.airline .uploader__drop {
+  aspect-ratio: 7 / 2;
+  width: 100%;
+}
+
+/* Fond blanc comme le bandeau de l'overlay, pour juger le rendu réel. */
+.airline .uploader__preview { background: #fff; }
+
+.airline__fields {
+  align-items: end;
+  display: grid;
+  gap: .75rem;
+  grid-template-columns: 5rem minmax(0, 1fr) auto;
+  margin-top: 1rem;
+}
+
+.airline__icao { text-transform: uppercase; }
 
 /* ==========================================================================
    Setup

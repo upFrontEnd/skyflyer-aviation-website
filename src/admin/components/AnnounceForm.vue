@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useSiteSettings } from '../../composables/useSiteSettings.js'
+import { useConfirm } from '../useConfirm.js'
 import AdminIcon from './AdminIcon.vue'
 import FormStatus from './FormStatus.vue'
 import {
@@ -14,6 +15,7 @@ import {
 } from '../useAnnounce.js'
 
 const { settings, loading, updateSetting } = useSiteSettings()
+const { confirm } = useConfirm()
 
 const draft = ref(emptyAnnounceDraft())
 let initialized = false
@@ -92,8 +94,16 @@ async function onSave() {
 }
 
 async function onSend() {
-  const ping = draft.value.mentionEveryone ? ' Tout le serveur sera notifié (@everyone).' : ''
-  if (!window.confirm(`Publier ce message sur Discord ?${ping}`)) return
+  const accepted = await confirm({
+    title: 'Publier ce message sur Discord ?',
+    message: draft.value.mentionEveryone
+      ? 'Tout le serveur sera notifié (@everyone).'
+      : 'Le message sera publié sans notifier tout le serveur.',
+    confirmLabel: 'Publier',
+    icon: 'send',
+    tone: 'blurple'
+  })
+  if (!accepted) return
 
   status.value = 'sending'
   try {
@@ -107,8 +117,13 @@ async function onSend() {
   }
 }
 
-function onReset() {
-  if (!window.confirm('Vider le formulaire ?')) return
+async function onReset() {
+  const accepted = await confirm({
+    title: 'Vider le formulaire ?',
+    message: 'Le texte et la photo seront effacés. Le lien et les options sont conservés.',
+    confirmLabel: 'Vider'
+  })
+  if (!accepted) return
   const { link, mentionEveryone, linkPreview } = draft.value
   draft.value = { ...emptyAnnounceDraft(), link, mentionEveryone, linkPreview }
   removePhoto()

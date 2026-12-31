@@ -7,6 +7,7 @@ import { usePartnersData } from '../composables/usePartnersData.js'
 import { useSetupData } from '../composables/useSetupData.js'
 import LoginForm from './components/LoginForm.vue'
 import AdminIcon from './components/AdminIcon.vue'
+import ConfirmDialog from './components/ConfirmDialog.vue'
 import logoUrl from '../assets/logo.webp'
 
 const { user, loading, init, logout } = useAdminAuth()
@@ -138,5 +139,7 @@ watch(page, (p) => {
         </main>
       </div>
     </div>
+
+    <ConfirmDialog />
   </div>
 </template>

@@ -8,6 +8,31 @@ import { supabase, UPLOADS_BUCKET } from '../lib/supabase.js'
 const MAX_WIDTH = 800
 const QUALITY = 0.85
 
+// SVG envoyé tel quel (createImageBitmap ne sait pas le lire, et il perdrait
+// sa netteté en WebP). Les dimensions viennent d'un <img> temporaire.
+export async function uploadSvg(file, destPath) {
+  if (!supabase) throw new Error('Supabase non configuré')
+
+  const url = URL.createObjectURL(file)
+  const img = new Image()
+  try {
+    img.src = url
+    await img.decode()
+  } catch {
+    throw new Error('Fichier SVG illisible')
+  } finally {
+    URL.revokeObjectURL(url)
+  }
+
+  const { error } = await supabase.storage
+    .from(UPLOADS_BUCKET)
+    .upload(destPath, file, { upsert: true, contentType: 'image/svg+xml' })
+
+  if (error) throw error
+
+  return { path: destPath, width: img.naturalWidth || null, height: img.naturalHeight || null }
+}
+
 // Redimensionne et réencode l'image en WebP directement dans le navigateur
 // (Canvas API, aucune dépendance) avant l'upload, puis renvoie les
 // dimensions RÉELLES du fichier final — ce sont elles qui serviront

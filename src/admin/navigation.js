@@ -4,6 +4,7 @@ import EventForm from './components/EventForm.vue'
 import SiteSettingsForm from './components/SiteSettingsForm.vue'
 import SetupManager from './components/SetupManager.vue'
 import PartnersManager from './components/PartnersManager.vue'
+import AirlinesManager from './components/AirlinesManager.vue'
 import LegalNoticeForm from './components/LegalNoticeForm.vue'
 import AnnounceForm from './components/AnnounceForm.vue'
 
@@ -71,6 +72,15 @@ export const ADMIN_PAGES = [
     tone: 'blurple',
     description: 'Prépare et publie une annonce sur le salon Discord, avec photo si besoin.',
     component: markRaw(AnnounceForm)
+  },
+  {
+    key: 'airlines',
+    group: 'Overlay navigation',
+    label: 'Compagnies',
+    icon: 'tag',
+    tone: 'teal',
+    description: 'Les logos, codes OACI et noms des compagnies affichés par l\'overlay de navigation.',
+    component: markRaw(AirlinesManager)
   }
 ]
 
